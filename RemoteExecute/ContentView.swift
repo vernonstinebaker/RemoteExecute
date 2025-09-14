@@ -43,7 +43,7 @@ public struct ContentView: View {
         .sheet(isPresented: $showingSettings) {
             SettingsView(settings: settings)
         }
-        .environment(\.colorScheme, settings.terminalDarkTheme ? .dark : nil)
+        .preferredColorScheme(settings.terminalDarkTheme ? .dark : nil)
         .onReceive(NotificationCenter.default.publisher(for: .runShortcut)) { _ in
             viewModel.executeCommand()
         }
