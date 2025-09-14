@@ -1,0 +1,54 @@
+# Xcode derived data & build products
+DerivedData/
+build/
+Build/
+
+# Swift Package Manager build artifacts
+.build/
+.swiftpm/xcode/
+
+# User-specific Xcode settings & state
+xcuserdata/
+*.xcuserstate
+
+# Xcode project user files (legacy)
+*.pbxuser
+*.mode1v3
+*.mode2v3
+*.perspectivev3
+
+# Symbol graphs & doc archives
+*.doccarchive
+
+# Swift playgrounds
+Timeline.xctimeline
+playground.xcworkspace/
+
+# SwiftPM resolution is intentionally kept (Package.resolved)
+# Do NOT ignore Package.resolved so dependency versions are pinned.
+
+# CocoaPods / Carthage (not used; uncomment if added)
+# Pods/
+# Carthage/Build/
+
+# Fastlane
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots/**/*.png
+fastlane/test_output/
+
+# Code coverage & profiling
+*.xccoverage
+*.profdata
+
+# Misc
+.DS_Store
+*.swp
+*.orig
+
+# Crash logs
+*.crash
+
+# Ignore generated logs
+*.log
+
