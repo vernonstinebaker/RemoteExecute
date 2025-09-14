@@ -2,16 +2,33 @@ import SwiftUI
 
 public struct ContentView: View {
     @StateObject private var viewModel = SSHViewModel()
-    
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+
     public init() {}
-    
+
     public var body: some View {
-        NavigationView {
-            // Master View (Sidebar)
-            MasterView(viewModel: viewModel)
-            
-            // Detail View
-            ResultView(viewModel: viewModel)
+        Group {
+            #if os(macOS)
+            NavigationSplitView {
+                MasterView(viewModel: viewModel)
+            } detail: {
+                ResultView(viewModel: viewModel)
+            }
+            #else
+            if horizontalSizeClass == .compact {
+                // Single-column iPhone style with inline results
+                NavigationView { // keep nav styling for title
+                    MasterView(viewModel: viewModel)
+                }
+            } else {
+                // iPad (regular width) split view
+                NavigationSplitView {
+                    MasterView(viewModel: viewModel)
+                } detail: {
+                    ResultView(viewModel: viewModel)
+                }
+            }
+            #endif
         }
         .alert("Error", isPresented: $viewModel.showError) {
             Button("OK", role: .cancel) { }
@@ -38,8 +55,8 @@ struct MasterView: View {
         }
         .padding()
         .navigationTitle("Remote Command")
-        #if !os(macOS)
-        .navigationBarTitleDisplayMode(.large)
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
         #endif
     }
 }
