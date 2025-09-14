@@ -12,6 +12,7 @@ import Logging
 
 @MainActor
 class SSHViewModel: ObservableObject {
+    @EnvironmentObject private var settings: SettingsStore
     @Published var host: String = "orangepi"
     @Published var port: String = "22"
     @Published var username: String = "orangepi"
@@ -44,6 +45,8 @@ class SSHViewModel: ObservableObject {
     
     @MainActor
     private func execute() async {
+        // Pull timeout & maybe last connection
+        let effectiveTimeout = settings.sshTimeout
         guard let portInt = Int(port) else {
             showError("Invalid port number")
             return
@@ -58,7 +61,7 @@ class SSHViewModel: ObservableObject {
             port: portInt,
             username: username,
             password: password,
-            timeout: 60.0
+             timeout: effectiveTimeout
         )
         
         logger.info("Executing command: \(command) on \(host):\(portInt)")
@@ -69,6 +72,11 @@ class SSHViewModel: ObservableObject {
             resultOutput = result.output
             exitCode = result.exitCode
             logger.info("Command completed with exit code: \(result.exitCode)")
+            if settings.rememberConnection {
+                settings.lastHost = host
+                settings.lastPort = port
+                settings.lastUser = username
+            }
             
         } catch is CancellationError {
             logger.info("Command was cancelled.")
@@ -86,7 +94,12 @@ class SSHViewModel: ObservableObject {
         
         isExecuting = false
     }
-
+    
+    func clearOutput() {
+        resultOutput = ""
+        exitCode = -1
+    }
+ 
     
     @MainActor
     private func showError(_ message: String) {

@@ -3,6 +3,8 @@ import SwiftUI
 public struct ContentView: View {
     @StateObject private var viewModel = SSHViewModel()
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @EnvironmentObject private var settings: SettingsStore
+    @State private var showingSettings = false
 
     public init() {}
 
@@ -16,19 +18,37 @@ public struct ContentView: View {
             }
             #else
             if horizontalSizeClass == .compact {
-                // Single-column iPhone style with inline results
-                NavigationView { // keep nav styling for title
+                NavigationView {
                     MasterView(viewModel: viewModel)
+                        .toolbar {
+                            ToolbarItem(placement: .navigationBarTrailing) {
+                                Button(action: { showingSettings = true }) { Image(systemName: "gear") }
+                            }
+                        }
                 }
             } else {
-                // iPad (regular width) split view
                 NavigationSplitView {
                     MasterView(viewModel: viewModel)
+                        .toolbar {
+                            ToolbarItem(placement: .automatic) {
+                                Button(action: { showingSettings = true }) { Label("Settings", systemImage: "gear") }
+                            }
+                        }
                 } detail: {
                     ResultView(viewModel: viewModel)
                 }
             }
             #endif
+        }
+        .sheet(isPresented: $showingSettings) {
+            SettingsView(settings: settings)
+        }
+        .environment(\.colorScheme, settings.terminalDarkTheme ? .dark : nil)
+        .onReceive(NotificationCenter.default.publisher(for: .runShortcut)) { _ in
+            viewModel.executeCommand()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .clearShortcut)) { _ in
+            viewModel.clearOutput()
         }
         .alert("Error", isPresented: $viewModel.showError) {
             Button("OK", role: .cancel) { }
@@ -153,6 +173,11 @@ struct ResultView: View {
 // Shared result UI so we can embed inline for compact width
 private struct ResultContent: View {
     @ObservedObject var viewModel: SSHViewModel
+    @EnvironmentObject private var settings: SettingsStore
+    
+    private var terminalBackground: Color { settings.terminalDarkTheme ? Color.black.opacity(0.9) : Color.gray.opacity(0.1) }
+    private var terminalForeground: Color { settings.terminalDarkTheme ? Color.green.opacity(0.85) : Color.primary }
+    
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             if viewModel.isExecuting && viewModel.resultOutput.isEmpty {
@@ -179,9 +204,10 @@ private struct ResultContent: View {
                 ScrollView {
                     Text(viewModel.resultOutput.isEmpty ? "(no output)" : viewModel.resultOutput)
                         .font(.system(.body, design: .monospaced))
+                        .foregroundColor(terminalForeground)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(8)
-                        .background(Color.gray.opacity(0.1))
+                        .background(terminalBackground)
                         .cornerRadius(8)
                 }
                 .frame(minHeight: 160, maxHeight: .infinity)
