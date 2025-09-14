@@ -23,12 +23,17 @@ public struct ContentView: View {
 
 struct MasterView: View {
     @ObservedObject var viewModel: SSHViewModel
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     
     var body: some View {
         VStack(spacing: 20) {
             ConnectionSettingsView(viewModel: viewModel)
             Divider()
             CommandExecutionView(viewModel: viewModel)
+            if horizontalSizeClass == .compact { // iPhone layout
+                Divider()
+                ResultInlineView(viewModel: viewModel)
+            }
             Spacer()
         }
         .padding()
@@ -119,51 +124,64 @@ struct ResultView: View {
     @ObservedObject var viewModel: SSHViewModel
     
     var body: some View {
+        ResultContent(viewModel: viewModel)
+            .padding()
+            .navigationTitle("Output")
+            #if !os(macOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+    }
+}
+
+// Shared result UI so we can embed inline for compact width
+private struct ResultContent: View {
+    @ObservedObject var viewModel: SSHViewModel
+    var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             if viewModel.isExecuting && viewModel.resultOutput.isEmpty {
-                Spacer()
                 HStack {
                     Spacer()
                     ProgressView("Executing...")
                     Spacer()
                 }
-                Spacer()
+                .frame(minHeight: 120)
             } else if !viewModel.resultOutput.isEmpty {
                 HStack {
                     Text("Results:")
                         .font(.headline)
                     Spacer()
                     if viewModel.exitCode >= 0 {
-                        Text("Exit Code: \(viewModel.exitCode)")
+                        Text("Exit: \(viewModel.exitCode)")
                             .font(.caption)
-                            .foregroundColor(viewModel.exitCode == 0 ? .green : .red)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .background((viewModel.exitCode == 0 ? Color.green : Color.red).opacity(0.15))
+                            .cornerRadius(4)
                     }
                 }
-                
                 ScrollView {
-                    Text(viewModel.resultOutput)
+                    Text(viewModel.resultOutput.isEmpty ? "(no output)" : viewModel.resultOutput)
                         .font(.system(.body, design: .monospaced))
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(8)
                         .background(Color.gray.opacity(0.1))
                         .cornerRadius(8)
                 }
-                .frame(minHeight: 200, maxHeight: .infinity)
+                .frame(minHeight: 160, maxHeight: .infinity)
             } else {
-                Spacer()
-                HStack {
-                    Spacer()
-                    Text("No results to display.")
-                        .foregroundColor(.secondary)
-                    Spacer()
-                }
-                Spacer()
+                Text("No results yet.")
+                    .foregroundColor(.secondary)
+                    .frame(maxWidth: .infinity, minHeight: 120, alignment: .center)
             }
         }
-        .padding()
-        .navigationTitle("Output")
-        #if !os(macOS)
-        .navigationBarTitleDisplayMode(.inline)
-        #endif
+    }
+}
+
+private struct ResultInlineView: View {
+    @ObservedObject var viewModel: SSHViewModel
+    var body: some View {
+        GroupBox(label: Label("Output", systemImage: "terminal")) {
+            ResultContent(viewModel: viewModel)
+        }
     }
 }
