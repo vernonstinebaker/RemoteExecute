@@ -13,7 +13,7 @@ struct RemoteExecuteApp: App {
     
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            ContentView(settings: settings)
                 .environmentObject(settings)
         }
         #if os(macOS)

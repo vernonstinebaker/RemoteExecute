@@ -1,14 +1,16 @@
 import SwiftUI
 
-public struct ContentView: View {
-    @StateObject private var viewModel = SSHViewModel()
+struct ContentView: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @EnvironmentObject private var settings: SettingsStore
+    @StateObject private var viewModel: SSHViewModel
     @State private var showingSettings = false
 
-    public init() {}
+    init(settings: SettingsStore) {
+        _viewModel = StateObject(wrappedValue: SSHViewModel(settings: settings))
+    }
 
-    public var body: some View {
+    var body: some View {
         Group {
             #if os(macOS)
             NavigationSplitView {
@@ -40,21 +42,11 @@ public struct ContentView: View {
             }
             #endif
         }
-        .sheet(isPresented: $showingSettings) {
-            SettingsView(settings: settings)
-        }
+        .sheet(isPresented: $showingSettings) { SettingsView(settings: settings) }
         .preferredColorScheme(settings.terminalDarkTheme ? .dark : nil)
-        .onReceive(NotificationCenter.default.publisher(for: .runShortcut)) { _ in
-            viewModel.executeCommand()
-        }
-        .onReceive(NotificationCenter.default.publisher(for: .clearShortcut)) { _ in
-            viewModel.clearOutput()
-        }
-        .alert("Error", isPresented: $viewModel.showError) {
-            Button("OK", role: .cancel) { }
-        } message: {
-            Text(viewModel.errorMessage)
-        }
+        .onReceive(NotificationCenter.default.publisher(for: .runShortcut)) { _ in viewModel.executeCommand() }
+        .onReceive(NotificationCenter.default.publisher(for: .clearShortcut)) { _ in viewModel.clearOutput() }
+        .alert("Error", isPresented: $viewModel.showError) { Button("OK", role: .cancel) { } } message: { Text(viewModel.errorMessage) }
     }
 }
 
