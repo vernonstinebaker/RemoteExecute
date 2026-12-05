@@ -32,12 +32,12 @@ class SSHViewModel: ObservableObject {
         self.settings = settings
         self.sshClient = sshClient
         // Seed initial connection values from settings if available, else fall back defaults
-        let rememberedHost = settings.lastHost.isEmpty ? "orangepi" : settings.lastHost
-        let rememberedUser = settings.lastUser.isEmpty ? "orangepi" : settings.lastUser
+        let rememberedHost = settings.lastHost.isEmpty ? "example.com" : settings.lastHost
+        let rememberedUser = settings.lastUser.isEmpty ? "user" : settings.lastUser
         self.host = rememberedHost
         self.port = settings.lastPort.isEmpty ? "22" : settings.lastPort
         self.username = rememberedUser
-        self.password = "orangepi" // Never persisted
+        self.password = "" // Never persisted
     }
     
     var canExecute: Bool {
