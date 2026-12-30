@@ -25,7 +25,7 @@ struct CommandComposerCard: View {
             TextField("uname -a && uptime", text: $viewModel.command, axis: .vertical)
                 .textFieldStyle(.plain)
                 .font(.system(.callout, design: .monospaced))
-                .lineLimit(2 ... 5)
+                .lineLimit(1 ... 5)
                 .disableAutocorrection(true)
             #if os(iOS)
                 .textInputAutocapitalization(.never)
@@ -79,7 +79,6 @@ struct CommandComposerCard: View {
                     }
                     .buttonStyle(SettingsButtonStyle(isPrimary: true))
                     .disabled(!viewModel.canExecute)
-                    .opacity(viewModel.canExecute ? 1 : 0.5)
                     .accessibilityIdentifier("button.execute")
                 }
             }

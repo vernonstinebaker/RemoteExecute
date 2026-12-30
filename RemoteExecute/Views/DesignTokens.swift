@@ -196,24 +196,36 @@ struct TagBadge: View {
 
 struct SettingsButtonStyle: ButtonStyle {
     let isPrimary: Bool
+    @Environment(\.isEnabled) private var isEnabled
 
     init(isPrimary: Bool = false) {
         self.isPrimary = isPrimary
     }
 
     func makeBody(configuration: Configuration) -> some View {
+        let showPrimaryFill = isPrimary && isEnabled
         configuration.label
             .font(.subheadline.weight(.medium))
-            .foregroundStyle(isPrimary ? Color.white : Color.primary)
+            .foregroundStyle(
+                showPrimaryFill
+                    ? AnyShapeStyle(Color.white)
+                    : AnyShapeStyle(isEnabled ? .primary : .secondary)
+            )
             .padding(.horizontal, 14)
             .padding(.vertical, 9)
             .background {
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(isPrimary ? AnyShapeStyle(AppTheme.accent.gradient) : AnyShapeStyle(.thinMaterial))
+                    .fill(
+                        showPrimaryFill
+                            ? AnyShapeStyle(AppTheme.accent.gradient)
+                            : isEnabled
+                            ? AnyShapeStyle(.thinMaterial)
+                            : AnyShapeStyle(Color.primary.opacity(0.06))
+                    )
                     .overlay(
                         RoundedRectangle(cornerRadius: 10, style: .continuous)
                             .strokeBorder(
-                                isPrimary ? AppTheme.accent.opacity(0.2) : Color.primary.opacity(0.09),
+                                showPrimaryFill ? AppTheme.accent.opacity(0.2) : Color.primary.opacity(0.09),
                                 lineWidth: 1
                             )
                     )

@@ -1,6 +1,10 @@
 import RemoteExecuteKit
 import SwiftUI
 
+#if os(macOS)
+    import AppKit
+#endif
+
 struct SettingsAboutPage: View {
     let settings: SettingsStore
     private let version = AppVersionInfo.current()
@@ -8,18 +12,7 @@ struct SettingsAboutPage: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
             HStack(spacing: 16) {
-                Image(systemName: "terminal.fill")
-                    .font(.system(size: 32, weight: .semibold))
-                    .foregroundStyle(AppTheme.accentBright)
-                    .frame(width: 60, height: 60)
-                    .background(
-                        RoundedRectangle(cornerRadius: 15, style: .continuous)
-                            .fill(AppTheme.darkTerminalBg)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 15, style: .continuous)
-                                    .strokeBorder(AppTheme.accent.opacity(0.4), lineWidth: 1)
-                            )
-                    )
+                AboutAppIconView()
 
                 VStack(alignment: .leading, spacing: 4) {
                     Text("RemoteExecute")
@@ -70,6 +63,25 @@ struct SettingsAboutPage: View {
                 .background(GlassSurface(cornerRadius: 14))
             }
         }
+    }
+}
+
+private struct AboutAppIconView: View {
+    var body: some View {
+        #if os(macOS)
+            Image(nsImage: NSApp.applicationIconImage)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 64, height: 64)
+                .accessibilityHidden(true)
+        #else
+            Image("AboutAppIcon")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 64, height: 64)
+                .clipShape(.rect(cornerRadius: 15, style: .continuous))
+                .accessibilityHidden(true)
+        #endif
     }
 }
 
