@@ -8,12 +8,12 @@ This file is the single source of truth for fleet modernization and remediation 
 | Field | Value |
 |---|---|
 | Status | `in_progress` |
-| Current phase | Phase 3: Craft, QA & Polish (5 full rounds on remote desktop Mac) |
-| Next step | Stage onto remote desktop Mac over SSH, run 5 screenshot/inspection/fix rounds (macOS, iPhone, iPad, Light/Dark, empty/error/mismatch/settings), then Release build & deploy |
-| Last verified commit | Milestone 2 (about to commit) |
-| Build/Test gate | `swift test` (28/28), `RemoteExecuteTests` (6/6), 7/7 mutations killed, `swiftlint --strict` (0), `swiftformat --lint` (0), Debug macOS/iOS Sim (0 warnings) |
-| Last verification | 2026-12-30 — Phase 1 & Phase 2 complete |
-| Files currently dirty | Committing Milestone 2 |
+| Current phase | Phase 4: Final Release Build, Deploy, Gitea/GitHub Sync & Portfolio Publish |
+| Next step | Commit final docs/screenshots, build & deploy signed Release macOS/iOS bundles, push to Gitea, sync GitHub mirror, update portfolio |
+| Last verified commit | `7edab30` |
+| Build/Test gate | `swiftlint --strict` (0), `swiftformat --lint` (0), `RemoteExecuteKit` (30/30), `RemoteExecuteTests` (8/8), 7/7 mutations killed, Release macOS/iOS (0 warnings, valid seals) |
+| Last verification | 2026-12-30 — 5 QA/fix/polish rounds complete (30 issues tracked & resolved in `ISSUES.md`) |
+| Files currently dirty | `docs/screenshots/`, `README.md`, `AGENTS.md`, `PROGRESS.md`, `NEEDS_HUMAN.md`, `PLAN.md` |
 | Blockers | None |
 
 **Status values:** `not_started` · `in_progress` · `blocked` · `phase_complete` · `done`.
@@ -51,8 +51,8 @@ This file is the single source of truth for fleet modernization and remediation 
 - [x] Remove unused code / compiler warnings; run `swiftlint --strict` and `swiftformat --lint`
 
 ### Phase 3: Craft, QA & Polish
-- [ ] Run 5 full test/fix/polish rounds: clean Release builds (0 warnings, `codesign --verify --deep --strict`), synthetic-fixture screenshots (Light/Dark, small/large windows, iPhone/iPad where supported), edge/error/offline stress tests, `ISSUES.md` fixes
-- [ ] Keep `README.md`, `DESIGN.md` (if UI app), `ISSUES.md`, `DECISIONS.md`, `PROGRESS.md`, and `NEEDS_HUMAN.md` current
+- [x] Run 5 full test/fix/polish rounds: clean Release builds (0 warnings, `codesign --verify --deep --strict`), synthetic-fixture screenshots (Light/Dark, small/large windows, iPhone/iPad where supported), edge/error/offline stress tests, `ISSUES.md` fixes
+- [x] Keep `README.md`, `DESIGN.md` (if UI app), `ISSUES.md`, `DECISIONS.md`, `PROGRESS.md`, and `NEEDS_HUMAN.md` current
 
 ### Phase 4: Visibility-Compliant Publishing
 - [ ] Push `main` to Gitea (`orangepi`) source of truth
