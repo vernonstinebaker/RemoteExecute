@@ -1,39 +1,68 @@
-//
-//  RemoteExecuteApp.swift
-//  RemoteExecute
-//
-//  Created by Vernon Stinebaker on 9/14/25.
-//
-
+import RemoteExecuteKit
 import SwiftUI
 
 @main
 struct RemoteExecuteApp: App {
-    @StateObject private var settings = SettingsStore()
-    
+    @State private var appModel = AppModel()
+
     var body: some Scene {
         WindowGroup {
-            ContentView(settings: settings)
-                .environmentObject(settings)
+            ContentView(appModel: appModel)
+                .environment(appModel)
+                .environment(appModel.settings)
+                .environment(appModel.viewModel)
+                .preferredColorScheme(appModel.settings.appAppearance.colorScheme)
         }
         #if os(macOS)
-        Settings {
-            SettingsView(settings: settings)
-        }
+        .defaultSize(width: 1060, height: 700)
         .commands {
             CommandGroup(after: .newItem) {
                 Button("Run Command") {
-                    NotificationCenter.default.post(name: .runShortcut, object: nil)
-                }.keyboardShortcut("r", modifiers: [.command])
+                    appModel.viewModel.executeCommand()
+                }
+                .keyboardShortcut("r", modifiers: [.command])
+                .disabled(!appModel.viewModel.canExecute)
+
+                Button("Stop Command") {
+                    appModel.viewModel.cancelExecution()
+                }
+                .keyboardShortcut(".", modifiers: [.command])
+                .disabled(!appModel.viewModel.isExecuting)
+
                 Button("Clear Output") {
-                    NotificationCenter.default.post(name: .clearShortcut, object: nil)
-                }.keyboardShortcut("k", modifiers: [.command])
-                Divider()
-                Button("Settings") {
-                    NSApp.sendAction(Selector(("showPreferencesWindow:")), to: nil, from: nil)
-                }.keyboardShortcut(",", modifiers: [.command])
+                    appModel.viewModel.clearOutput()
+                }
+                .keyboardShortcut("k", modifiers: [.command])
+                .disabled(!appModel.viewModel.hasOutput)
+
+                Button("Copy Output") {
+                    appModel.viewModel.copyOutput()
+                }
+                .keyboardShortcut("c", modifiers: [.command, .shift])
+                .disabled(appModel.viewModel.displayedOutput.isEmpty)
             }
         }
         #endif
+
+        #if os(macOS)
+            Settings {
+                SettingsView(
+                    settings: appModel.settings,
+                    viewModel: appModel.viewModel,
+                    initialSection: appModel.initialSettingsTab ?? .general
+                )
+                .preferredColorScheme(appModel.settings.appAppearance.colorScheme)
+            }
+        #endif
+    }
+}
+
+private extension AppAppearance {
+    var colorScheme: ColorScheme? {
+        switch self {
+        case .system: nil
+        case .light: .light
+        case .dark: .dark
+        }
     }
 }

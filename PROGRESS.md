@@ -28,4 +28,21 @@
   - `SWIFT_VERSION = 5.0` instead of `6.0`.
   - No automated test suite (`RemoteExecuteKit` / `RemoteExecuteTests`), no `.swiftlint.yml`, no `.swiftformat`, no `Makefile`.
   - Empty `AppIcon.appiconset` (no image assets).
-  - Existing portfolio screenshots revealed UI bugs: wrapped `"Username\n:"` / `"Command\n:"` labels and duplicate inline Output box in iPad split-view sidebar.
+## 2026-12-30 — Phase 1 & Phase 2 Complete
+
+- Created `Config/Signing.xcconfig`, `Config/Local.xcconfig.example`, gitignored `Config/Local.xcconfig` symlink, `.gitignore` exceptions, `.swiftlint.yml`, `.swiftformat`, and `Makefile`.
+- Created Foundation-only `RemoteExecuteKit` SwiftPM library (18 focused source files, 4 Swift Testing suites: 28/28 tests passing, 4/4 mutations killed).
+- Generated custom vector AppIcon set (`AppIcon.appiconset` iOS universal/dark/tinted + macOS 16–512@2x + `docs/assets/AppIcon-1024.png`), visually inspected, and fixed a CoreGraphics gradient cap clip on the chevron tip.
+- Modernized `RemoteExecute/` target to Swift 6 strict concurrency with explicit `@MainActor @Observable` (`AppModel`, `SettingsStore`, `SSHViewModel`), zero Combine/legacy `ObservableObject`, zero soft-deprecated APIs (`NavigationStack`, `.foregroundStyle`, `.clipShape`).
+- Hardened `LiveSSHClient`: real SHA-256 TOFU host-key verification via `KnownHostStore`, connect/exec timeout deadline, task cancellation during connect & exec, separated stdout/stderr with bounded UTF-8 scalar-safe truncation (`512 KB/stream`), zero `NIOSSHHandler` Sendable warnings via `syncOperations.addHandler`.
+- Built `llmchat-mac-settings-ui` macOS Settings shell (General, Hosts with labeled Add Host button + pencil/trash row actions, Known Hosts, Diagnostics, About with fleet version stamp) and adaptive iOS/iPadOS Settings sheet.
+- Fixed duplicate Output panel on iPad via explicit `showsInlineOutput` routing and eliminated wrapped `"Username\n:"`/`"Command\n:"` labels.
+- Updated `RemoteExecute.xcodeproj/project.xcproj` (removed committed `DEVELOPMENT_TEAM`, wired `Config/Signing.xcconfig`, added conditional `Inject Git Version` phase with `input-paths`/`output-paths`, linked `RemoteExecuteKit` + explicit `swift-nio` products, added `RemoteExecuteTests` target, canonicalized with `xcprojformatter --update`).
+- Verified gates:
+  - `swiftlint --strict`: 0 violations, 0 serious across 45 files.
+  - `swiftformat --lint`: 0/45 files require formatting.
+  - `swift test --package-path RemoteExecuteKit`: 28/28 passed (0.003s), 4/4 mutations killed.
+  - `xcodebuild test` (`RemoteExecuteTests` on macOS): 6/6 passed (0.109s), 3/3 mutations killed.
+  - macOS Debug & iOS Simulator Debug builds: `BUILD SUCCEEDED` with 0 compiler warnings.
+  - Privacy scan: zero private hostnames, LAN/Tailscale IPs, or team IDs in tracked sources.
+

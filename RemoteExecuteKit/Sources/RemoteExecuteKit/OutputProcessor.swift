@@ -109,7 +109,7 @@ public enum OutputProcessor {
     }
 
     static func decodeUTF8PreservingScalarBoundary(_ data: Data) -> (text: String, validByteCount: Int) {
-        if let text = String(data: data, encoding: .utf8) {
+        if let text = String(bytes: data, encoding: .utf8) {
             return (text, data.count)
         }
         // Trim up to 3 trailing bytes if a multi-byte UTF-8 sequence was cut at the buffer cap.
@@ -117,12 +117,27 @@ public enum OutputProcessor {
         if maxTrim > 0 {
             for trim in 1 ... maxTrim {
                 let candidate = data.dropLast(trim)
-                if let text = String(data: candidate, encoding: .utf8) {
+                if let text = String(bytes: candidate, encoding: .utf8) {
                     return (text, candidate.count)
                 }
             }
         }
-        let lossy = String(decoding: data, as: UTF8.self)
-        return (lossy, data.count)
+        return (decodeLossyUTF8([UInt8](data)), data.count)
+    }
+
+    private static func decodeLossyUTF8(_ bytes: [UInt8]) -> String {
+        var decoder = UTF8()
+        var iterator = bytes.makeIterator()
+        var scalars = String.UnicodeScalarView()
+        while true {
+            switch decoder.decode(&iterator) {
+            case let .scalarValue(scalar):
+                scalars.append(scalar)
+            case .emptyInput:
+                return String(scalars)
+            case .error:
+                scalars.append("\u{FFFD}")
+            }
+        }
     }
 }

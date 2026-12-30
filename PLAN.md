@@ -8,12 +8,12 @@ This file is the single source of truth for fleet modernization and remediation 
 | Field | Value |
 |---|---|
 | Status | `in_progress` |
-| Current phase | Phase 2: Architecture & App Modernization (TDD) |
-| Next step | Modernize `RemoteExecute/` target (Swift 6, `@Observable`, TOFU `LiveSSHClient`, `llmchat-mac-settings-ui`), wire `project.xcproj`, add `RemoteExecuteTests` |
-| Last verified commit | `b501147` (about to commit Milestone 1: RemoteExecuteKit + tooling + AppIcon) |
-| Build/Test gate | `swift test --package-path RemoteExecuteKit` (28/28 pass, 4/4 mutations killed) + `swiftlint --strict` (once app files migrated) |
-| Last verification | 2026-12-30 — Phase 0 baseline recorded; `RemoteExecuteKit` 28/28 passed + 4/4 mutations killed; custom AppIcon generated & inspected |
-| Files currently dirty | Phase 1 additions (`Config/`, `.swiftlint.yml`, `.swiftformat`, `Makefile`, `RemoteExecuteKit/`, `AppIcon`, docs) |
+| Current phase | Phase 3: Craft, QA & Polish (5 full rounds on remote desktop Mac) |
+| Next step | Stage onto remote desktop Mac over SSH, run 5 screenshot/inspection/fix rounds (macOS, iPhone, iPad, Light/Dark, empty/error/mismatch/settings), then Release build & deploy |
+| Last verified commit | Milestone 2 (about to commit) |
+| Build/Test gate | `swift test` (28/28), `RemoteExecuteTests` (6/6), 7/7 mutations killed, `swiftlint --strict` (0), `swiftformat --lint` (0), Debug macOS/iOS Sim (0 warnings) |
+| Last verification | 2026-12-30 — Phase 1 & Phase 2 complete |
+| Files currently dirty | Committing Milestone 2 |
 | Blockers | None |
 
 **Status values:** `not_started` · `in_progress` · `blocked` · `phase_complete` · `done`.
@@ -37,18 +37,18 @@ This file is the single source of truth for fleet modernization and remediation 
 
 ### Phase 1: Standards, Signing & Tooling Gaps
 - [x] Add `Config/Signing.xcconfig` (`#include? "Local.xcconfig"`), gitignored `Config/Local.xcconfig` symlink, and `Config/Local.xcconfig.example`
-- [ ] Remove committed `DEVELOPMENT_TEAM` from `project.xcproj` (inherit via `Config/Signing.xcconfig`)
-- [ ] Wire conditional `Inject Git Version` build phase (`YYYY.M.D`, `YYYYMMDDNN`, `GitCommit`) and display in Settings/About
-- [ ] Migrate `ObservableObject` / Combine view models to `@MainActor @Observable`
-- [x] Add initial Swift Testing (`@Suite`, `@Test`, `#expect`) unit test suite (`RemoteExecuteKit`, 28/28 tests + 4/4 mutations killed)
+- [x] Remove committed `DEVELOPMENT_TEAM` from `project.xcproj` (inherit via `Config/Signing.xcconfig`)
+- [x] Wire conditional `Inject Git Version` build phase (`YYYY.M.D`, `YYYYMMDDNN`, `GitCommit`) and display in Settings/About
+- [x] Migrate `ObservableObject` / Combine view models to `@MainActor @Observable`
+- [x] Add initial Swift Testing (`@Suite`, `@Test`, `#expect`) unit test suite (`RemoteExecuteKit`, 28/28 tests + 4/4 mutations killed; `RemoteExecuteTests`, 6/6 tests + 3/3 mutations killed)
 - [x] Add `.swiftlint.yml` matching `LLMChat` / `llmserverplus` strict baseline
 - [x] Add `.swiftformat` matching `LLMChat` / `llmserverplus`
 - [x] Add `Makefile` targets (`lint`, `check`, `test`, `dead-code`) matching `LLMChat`
 
 ### Phase 2: Architecture & Test Modernization (TDD)
-- [ ] Audit existing features/tests before planning code changes (do not rewrite working logic needlessly)
-- [ ] Complete any `@Observable` and Swift Testing migrations with failing-test-first TDD + mutation checks
-- [ ] Remove unused code / compiler warnings; run `swiftlint --strict` and `swiftformat --lint`
+- [x] Audit existing features/tests before planning code changes (do not rewrite working logic needlessly)
+- [x] Complete any `@Observable` and Swift Testing migrations with failing-test-first TDD + mutation checks
+- [x] Remove unused code / compiler warnings; run `swiftlint --strict` and `swiftformat --lint`
 
 ### Phase 3: Craft, QA & Polish
 - [ ] Run 5 full test/fix/polish rounds: clean Release builds (0 warnings, `codesign --verify --deep --strict`), synthetic-fixture screenshots (Light/Dark, small/large windows, iPhone/iPad where supported), edge/error/offline stress tests, `ISSUES.md` fixes
