@@ -1,0 +1,16 @@
+# RemoteExecute — Issues & QA Log
+
+## Pre-existing issues found during Phase 0 / Code Audit
+
+- [OPEN] **I-01 (High — Security):** `SSHClient.swift` uses `AcceptAllServerAuthDelegate`, silently accepting any server host key. Fix: implement TOFU SHA-256 verification via `KnownHostStore` with mismatch hard-fail and explicit user reset.
+- [OPEN] **I-02 (High — Correctness):** `SSHConnectionConfig.timeout` is ignored by `SSHClient.executeCommand`. Fix: enforce connect + exec deadline on the NIO `EventLoop` and throw `SSHClientError.timeout(seconds:)`.
+- [OPEN] **I-03 (High — Reliability / Concurrency):** `SSHClient.swift` triggers Swift 6 `Sendable` errors on `NIOSSHHandler` and does not cancel in-flight TCP connects on task cancellation. Fix: keep `NIOSSHHandler` inside its `EventLoop` and propagate cancellation cleanly.
+- [OPEN] **I-04 (High — Concurrency):** `SSHViewModel.swift:31:58` emits `#ActorIsolatedCall` warning under `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor`. Fix: migrate to Swift 6 with explicit `@MainActor` isolation.
+- [OPEN] **I-05 (Medium — Safety / Memory):** `ExecChannelHandler` appends all stdout/stderr into an unbounded `Data` buffer and merges stdout + stderr together. Fix: separate `stdout` and `stderr` with bounded truncation (`OutputProcessor`, marking `wasTruncated`).
+- [OPEN] **I-06 (Medium — Validation & Error Handling):** `SSHViewModel` only checks `Int(port)` (allows `0`, `-1`, `99999`), ignores whitespace-only host/username/command, and falls through `.channelCreationFailed`, `.invalidHost`, `.invalidCredentials` to `"Unexpected error"`. Fix: typed validation in `RemoteExecuteKit` and exhaustive error mapping.
+- [OPEN] **I-07 (Medium — Dead Control):** `SettingsStore.verboseLogging` toggle has no effect anywhere. Fix: wire to live `Logger.Level` and in-memory diagnostic log viewer in Settings.
+- [OPEN] **I-08 (Medium — UI Layout Bug):** Old screenshots show `"Username\n:"` and `"Command\n:"` wrapping inside fixed 80pt trailing labels. Fix: clean stacked micro-labels / responsive layout.
+- [OPEN] **I-09 (Medium — UI Layout Bug):** Old iPad split-view screenshot renders Output twice (inside sidebar AND detail column) because `horizontalSizeClass` is `.compact` inside split-view sidebars. Fix: pass explicit `showsInlineOutput` from root container.
+- [OPEN] **I-10 (Medium — Fleet Compliance):** Missing `Config/Signing.xcconfig`, symlinked `Config/Local.xcconfig`, `Config/Local.xcconfig.example`, committed `DEVELOPMENT_TEAM`, missing `Inject Git Version` phase & Settings/About version display, missing `.swiftlint.yml`, `.swiftformat`, `Makefile`, `RemoteExecuteKit` tests, and `AppIcon` images.
+- [OPEN] **I-11 (Low — Soft-Deprecated APIs):** `ContentView.swift` uses `NavigationView`, `.foregroundColor`, `.cornerRadius`, `RoundedBorderTextFieldStyle()`, Combine `NotificationCenter.publisher`, and `@StateObject`/`@ObservedObject`/`@EnvironmentObject`. Fix: migrate to `NavigationStack`, `.foregroundStyle`, `.clipShape`, `@Observable`, and direct command actions.
+- [OPEN] **I-12 (Low — UX / Appearance):** `terminalDarkTheme` forced `.preferredColorScheme(.dark)` on the entire app instead of independent App Appearance and Terminal Theme. Fix: decouple both settings.

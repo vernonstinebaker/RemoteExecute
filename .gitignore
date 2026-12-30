@@ -3,9 +3,19 @@ DerivedData/
 build/
 Build/
 
+# Local signing (symlink to the shared machine-wide file); never commit
+*.xcconfig
+!Config/Signing.xcconfig
+!Config/Local.xcconfig.example
+Local.xcconfig
+Config/Local.xcconfig
+*.local.xcconfig
+
 # Swift Package Manager build artifacts
 .build/
 .swiftpm/xcode/
+RemoteExecuteKit/.build/
+RemoteExecuteKit/.swiftpm/
 
 # User-specific Xcode settings & state
 xcuserdata/
@@ -45,10 +55,14 @@ fastlane/test_output/
 .DS_Store
 *.swp
 *.orig
+*.bak
+*.bak-*
+*~
 
-# Crash logs
+# Crash logs & generated logs
 *.crash
-
-# Ignore generated logs
 *.log
 
+# Local secrets
+.env
+.env.*
