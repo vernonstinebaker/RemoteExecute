@@ -34,6 +34,23 @@ struct OutputProcessorTests {
         #expect(processed.totalReceivedBytes == 8)
     }
 
+    @Test func `BoundedBuffer decodes invalid binary bytes lossily without crashing`() {
+        var buffer = BoundedOutputBuffer(maxBytes: 16)
+        buffer.append(Data([0xFF, 0xFE, 0x41, 0x0A, 0x80, 0x42]))
+        let processed = buffer.finalize()
+        #expect(!processed.wasTruncated)
+        #expect(processed.text.contains("A"))
+        #expect(processed.text.contains("B"))
+        #expect(processed.text.contains("\u{FFFD}"))
+    }
+
+    @Test func `countLines handles empty, trailing newline, and blank lines`() {
+        #expect(OutputProcessor.countLines(in: "") == 0)
+        #expect(OutputProcessor.countLines(in: "single") == 1)
+        #expect(OutputProcessor.countLines(in: "single\n") == 1)
+        #expect(OutputProcessor.countLines(in: "a\n\nb\n") == 3)
+    }
+
     @Test func `Combine handles stdout only, stderr only, and both cleanly`() {
         #expect(OutputProcessor.combine(stdout: "ok\n", stderr: "") == "ok\n")
         #expect(OutputProcessor.combine(stdout: "", stderr: "warn") == "warn")

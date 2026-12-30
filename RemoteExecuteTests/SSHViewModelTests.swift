@@ -171,4 +171,62 @@ struct SSHViewModelTests {
         vm.clearOutput()
         #expect(!vm.hasOutput)
     }
+
+    @Test func `ViewModel recovers cleanly from corrupt profiles and history JSON`() throws {
+        let (settings, suite) = makeIsolatedSettings()
+        defer { UserDefaults.standard.removePersistentDomain(forName: suite) }
+        let tempDir = FileManager.default.temporaryDirectory.appendingPathComponent("re-corrupt-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: tempDir) }
+        let profilesURL = tempDir.appendingPathComponent("profiles.json")
+        let historyURL = tempDir.appendingPathComponent("history.json")
+        try Data("not valid json".utf8).write(to: profilesURL)
+        try Data("[[broken".utf8).write(to: historyURL)
+
+        let vm = SSHViewModel(
+            settings: settings,
+            sshClient: DemoSSHClient(scenario: .success, artificialDelay: .zero),
+            profilesURL: profilesURL,
+            historyURL: historyURL
+        )
+        #expect(vm.profiles.isEmpty)
+        #expect(vm.history.isEmpty)
+        #expect(vm.persistenceNotice != nil)
+    }
+
+    @Test func `ViewModel ignores stale task results after cancel and relaunch`() async throws {
+        let (settings, suite) = makeIsolatedSettings()
+        defer { UserDefaults.standard.removePersistentDomain(forName: suite) }
+
+        let vm = SSHViewModel(
+            settings: settings,
+            sshClient: SequenceSSHClient()
+        )
+        vm.host = "app-01.example.com"
+        vm.port = "22"
+        vm.username = "deploy"
+        vm.password = "pw"
+        vm.command = "first"
+        vm.executeCommand()
+        vm.cancelExecution()
+
+        vm.command = "second"
+        vm.executeCommand()
+        try await Task.sleep(for: .milliseconds(250))
+
+        #expect(!vm.isExecuting)
+        #expect(vm.stdout == "second-output\n")
+        #expect(vm.lastExecutedCommand == "second")
+    }
+}
+
+private actor SequenceSSHClient: SSHCommandExecuting {
+    func executeCommand(_ command: String, config: SSHConnectionConfig) async throws -> SSHCommandResult {
+        if command == "first" {
+            try? await Task.sleep(for: .milliseconds(120))
+            return SSHCommandResult(command: command, stdout: "stale-output\n", exitCode: 0, executionTime: 0.12)
+        }
+        try await Task.sleep(for: .milliseconds(30))
+        return SSHCommandResult(command: command, stdout: "second-output\n", exitCode: 0, executionTime: 0.03)
+    }
 }
