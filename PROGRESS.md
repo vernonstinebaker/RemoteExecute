@@ -54,4 +54,12 @@
 - **Round 4** (remote iPhone & iPad, 9 captures, `.git` included): Verified real version stamp `2026.12.30 (2026123006, 34a042f)` rendered on About, clean Known Hosts single-line layout, and fresh relative timestamps in History. Caught slight badge column offset in Diagnostics (`I-28`), duplicate `Stop` button on compact iPhone while running (`I-29`), and sticky `"Copied"` button label (`I-30`). Fixed all 3 and committed `7edab30`.
 - **Round 5** (remote iPhone, iPad, and macOS build): Verified zero warnings on both iOS Simulator and macOS Debug builds with matching stamp `2026.12.30 (2026123007, 7edab30)`, verified single `Stop` button in `iphone-running.png`, razor-aligned `DEBUG`/`INFO` column in `iphone-settings-diagnostics.png`, and clean About/iPad Dark & Light split captures. Selected 8 uncontaminated synthetic-fixture screenshots (checked pixel-by-pixel for zero back-breadcrumbs or private data) into `docs/screenshots/`. Note: macOS `screencapture -l` over SSH lacked Screen Recording TCC permission; logged in `NEEDS_HUMAN.md`.
 
+## 2026-12-30 — Phase 4: Release Build, Deploy & Publishing
+
+- Built signed macOS Release (`-allowProvisioningUpdates`, 0 compiler warnings, `codesign --verify --deep --strict` valid), deployed to `/Applications/RemoteExecute.app` via `ditto`, and re-verified the seal.
+- Built signed iOS Release (`generic/platform=iOS`, `-allowProvisioningUpdates`, 0 compiler warnings, `codesign --verify --deep --strict` valid) and installed onto both connected/paired physical iPad Pro and iPhone via `xcrun devicectl device install app` (one unavailable secondary iPad mini noted generically in `NEEDS_HUMAN.md`).
+- Verified `origin` (Gitea) fetch & push, triggered push mirror sync to GitHub, confirmed identical `HEAD` and empty `last_error`.
+- Updated public portfolio (`index.html`, `projects/remoteexecute.html`, `assets/`, `data/stats.js`, backed-up targeted update to `portfolio/PLAN.md`) and pushed `origin master`.
+
+
 

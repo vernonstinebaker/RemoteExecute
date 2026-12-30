@@ -7,14 +7,14 @@ This file is the single source of truth for fleet modernization and remediation 
 
 | Field | Value |
 |---|---|
-| Status | `in_progress` |
-| Current phase | Phase 4: Final Release Build, Deploy, Gitea/GitHub Sync & Portfolio Publish |
-| Next step | Commit final docs/screenshots, build & deploy signed Release macOS/iOS bundles, push to Gitea, sync GitHub mirror, update portfolio |
-| Last verified commit | `7edab30` |
+| Status | `done` |
+| Current phase | Complete — Published to Gitea, GitHub mirror, and portfolio |
+| Next step | Optional human live-SSH verification (see `NEEDS_HUMAN.md`) |
+| Last verified commit | `0b6e661` (plus final ledger update commit) |
 | Build/Test gate | `swiftlint --strict` (0), `swiftformat --lint` (0), `RemoteExecuteKit` (30/30), `RemoteExecuteTests` (8/8), 7/7 mutations killed, Release macOS/iOS (0 warnings, valid seals) |
-| Last verification | 2026-12-30 — 5 QA/fix/polish rounds complete (30 issues tracked & resolved in `ISSUES.md`) |
-| Files currently dirty | `docs/screenshots/`, `README.md`, `AGENTS.md`, `PROGRESS.md`, `NEEDS_HUMAN.md`, `PLAN.md` |
-| Blockers | None |
+| Last verification | 2026-12-30 — 5 QA rounds, Release macOS deployed to `/Applications/RemoteExecute.app`, Release iOS installed on paired physical iPad Pro & iPhone |
+| Files currently dirty | Clean after final commit |
+| Blockers | None (offline secondary iPad mini noted generically in `NEEDS_HUMAN.md`) |
 
 **Status values:** `not_started` · `in_progress` · `blocked` · `phase_complete` · `done`.
 
@@ -55,7 +55,7 @@ This file is the single source of truth for fleet modernization and remediation 
 - [x] Keep `README.md`, `DESIGN.md` (if UI app), `ISSUES.md`, `DECISIONS.md`, `PROGRESS.md`, and `NEEDS_HUMAN.md` current
 
 ### Phase 4: Visibility-Compliant Publishing
-- [ ] Push `main` to Gitea (`orangepi`) source of truth
-- [ ] Create/verify public GitHub push mirror (`sync_on_commit: true`, `interval: "8h0m0s"`) and confirm matching HEAD
-- [ ] Update `~/Programming/Websites/portfolio` (`index.html`, `projects/`, `assets/`, `data/stats-config.json`, `data/stats.js`) following `portfolio/AGENTS.md` and `portfolio/PLAN.md`
+- [x] Push `main` to Gitea (`orangepi`) source of truth
+- [x] Create/verify public GitHub push mirror (`sync_on_commit: true`, `interval: "8h0m0s"`) and confirm matching HEAD
+- [x] Update `~/Programming/Websites/portfolio` (`index.html`, `projects/`, `assets/`, `data/stats-config.json`, `data/stats.js`) following `portfolio/AGENTS.md` and `portfolio/PLAN.md`
 <!-- FLEET-MODERNIZATION-CHECKLIST-END -->
