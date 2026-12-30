@@ -47,18 +47,21 @@ struct SettingsView: View {
     var onClose: (() -> Void)?
 
     @State private var selection: SettingsSection
+    @State private var iosPath: [SettingsSection]
     @Namespace private var sidebarSelection
 
     init(
         settings: SettingsStore,
         viewModel: SSHViewModel,
         initialSection: SettingsSection = .general,
+        autoPushInitialSection: Bool = false,
         onClose: (() -> Void)? = nil
     ) {
         self.settings = settings
         self.viewModel = viewModel
         self.onClose = onClose
         _selection = State(initialValue: initialSection)
+        _iosPath = State(initialValue: autoPushInitialSection ? [initialSection] : [])
     }
 
     var body: some View {
@@ -74,17 +77,41 @@ struct SettingsView: View {
             .frame(minWidth: 780, minHeight: 540)
             .background(AppTheme.windowBackground)
         #else
-            NavigationStack {
+            NavigationStack(path: $iosPath) {
                 List {
-                    ForEach(SettingsSection.allCases) { section in
-                        NavigationLink {
-                            iosDestination(for: section)
-                        } label: {
-                            Label(section.title, systemImage: section.systemImage)
+                    Section {
+                        ForEach(SettingsSection.allCases) { section in
+                            NavigationLink(value: section) {
+                                Label {
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(section.title)
+                                            .font(.body)
+                                        Text(section.subtitle)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                            .lineLimit(2)
+                                    }
+                                } icon: {
+                                    Image(systemName: section.systemImage)
+                                        .foregroundStyle(AppTheme.accent)
+                                }
+                                .padding(.vertical, 2)
+                            }
                         }
+                    } footer: {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("RemoteExecute \(AppVersionInfo.current().displayString)")
+                                .font(.caption.monospacedDigit())
+                            Text("Passwords stay in memory only. Host keys use SHA-256 TOFU verification.")
+                                .font(.caption2)
+                        }
+                        .padding(.top, 8)
                     }
                 }
                 .navigationTitle("Settings")
+                .navigationDestination(for: SettingsSection.self) { section in
+                    iosDestination(for: section)
+                }
                 .toolbar {
                     if let onClose {
                         ToolbarItem(placement: .confirmationAction) {

@@ -11,6 +11,7 @@ final class AppModel {
     let isDemoMode: Bool
     var initialSettingsTab: SettingsSection?
     var shouldOpenSettingsOnLaunch: Bool
+    var shouldOpenHistoryOnLaunch: Bool
 
     init(arguments: [String] = ProcessInfo.processInfo.arguments) {
         let env = ProcessInfo.processInfo.environment
@@ -24,6 +25,7 @@ final class AppModel {
         }
 
         shouldOpenSettingsOnLaunch = arguments.contains("--demo-open-settings")
+        shouldOpenHistoryOnLaunch = arguments.contains("--demo-open-history")
         initialSettingsTab = Self.value(for: "--demo-settings-tab", in: arguments)
             .flatMap(SettingsSection.init(rawValue:))
 

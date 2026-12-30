@@ -48,6 +48,12 @@ struct InlineOutputCard: View {
                     ExitStatusBadge(exitCode: exitCode)
                 }
 
+                if let duration = viewModel.executionDuration {
+                    Text(OutputProcessor.formatDuration(duration))
+                        .font(.caption2.monospacedDigit())
+                        .foregroundStyle(AppTheme.terminalMuted(for: terminalTheme))
+                }
+
                 if viewModel.hasOutput {
                     Button {
                         viewModel.copyOutput()
@@ -206,12 +212,18 @@ private struct OutputTerminalBody: View {
             } else if viewModel.hasOutput {
                 ScrollView([.vertical, .horizontal]) {
                     renderedOutputText
-                        .font(.system(.callout, design: .monospaced))
+                        .font(.system(.footnote, design: .monospaced))
                         .textSelection(.enabled)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                         .padding(14)
                 }
-                .frame(maxWidth: .infinity, minHeight: minHeight, maxHeight: expandsToFill ? .infinity : 320)
+                .defaultScrollAnchor(.topLeading)
+                .frame(
+                    maxWidth: .infinity,
+                    minHeight: minHeight,
+                    maxHeight: expandsToFill ? .infinity : 320,
+                    alignment: .topLeading
+                )
             } else {
                 VStack(spacing: 12) {
                     Image(systemName: "terminal")

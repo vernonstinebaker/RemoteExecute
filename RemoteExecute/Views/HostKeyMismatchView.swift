@@ -81,6 +81,8 @@ private struct FingerprintComparisonRow: View {
                 .tracking(0.55)
             Text(fingerprint)
                 .font(.system(.caption, design: .monospaced))
+                .lineLimit(1)
+                .minimumScaleFactor(0.68)
                 .textSelection(.enabled)
                 .foregroundStyle(.primary)
         }

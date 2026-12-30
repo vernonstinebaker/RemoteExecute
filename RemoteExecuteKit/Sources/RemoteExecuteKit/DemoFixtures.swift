@@ -12,7 +12,7 @@ public enum DemoFixtures {
             host: "app-01.example.com",
             port: 22,
             username: "deploy",
-            defaultCommand: "uname -a && uptime",
+            defaultCommand: "uname -a && uptime && df -h",
             note: "Synthetic production-like web node"
         ),
         SSHConnectionProfile(

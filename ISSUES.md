@@ -21,3 +21,12 @@
 - [FIXED] **I-14 (Medium — Contrast / Accessibility):** Disabled `"Execute Command"` primary button used white text at 50% opacity on pale teal in Light mode. Updated `SettingsButtonStyle` to render disabled controls using muted surface fill + `.secondary` foreground.
 - [FIXED] **I-15 (Low — Density):** Command composer text field used `lineLimit(2 ... 5)`, adding excess vertical height for single-line commands on iPhone. Tightened to `lineLimit(1 ... 5)`.
 - [FIXED] **I-16 (Low — Visual Craft):** About page rendered a generic `terminal.fill` SF Symbol instead of the real compiled custom app icon. Wired `NSApp.applicationIconImage` (macOS) and `AboutAppIcon.imageset` (iOS/iPadOS).
+
+## QA Round 2 Findings (2026-12-30)
+
+- [FIXED] **I-17 (High — Layout Bug):** On iPad split view, terminal output was vertically centered in the detail pane leaving empty void above the text. Added `.frame(..., alignment: .topLeading)` and `.defaultScrollAnchor(.topLeading)` to the terminal `ScrollView`.
+- [FIXED] **I-18 (Medium — Readability / Clipping):** `uname -a` and `uptime` lines slightly clipped at the right edge of iPad split-view detail pane. Adjusted terminal font from `.callout` to `.footnote` monospaced (still Dynamic Type aware) for comfortable 80-column visibility.
+- [FIXED] **I-19 (Medium — Typography):** SHA-256 fingerprints in `HostKeyMismatchView` wrapped a single orphan character (`b`, `8`) onto a second line on iPhone. Added `.lineLimit(1).minimumScaleFactor(0.68)`.
+- [FIXED] **I-20 (Medium — Data Consistency):** Demo fixture `profiles[0].defaultCommand` (`uname -a && uptime`) differed from `history[0].command` (`uname -a && uptime && df -h`). Aligned both strings.
+- [FIXED] **I-21 (Low — Compact Info Density):** Added execution duration (`342 ms`) next to `Exit 0` inside iPhone `InlineOutputCard` header.
+- [FIXED] **I-22 (Low — Settings Scannability):** Added concise section subtitles and a fleet-version footer (`RemoteExecute YYYY.M.D (YYYYMMDDNN, commit)`) to iOS Settings root list.

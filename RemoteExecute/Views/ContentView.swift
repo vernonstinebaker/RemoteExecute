@@ -27,6 +27,7 @@ struct ContentView: View {
                 settings: settings,
                 viewModel: vm,
                 initialSection: appModel.initialSettingsTab ?? .general,
+                autoPushInitialSection: appModel.initialSettingsTab != nil,
                 onClose: { showingSettings = false }
             )
         }
@@ -91,6 +92,8 @@ struct ContentView: View {
         .task {
             if appModel.shouldOpenSettingsOnLaunch {
                 showingSettings = true
+            } else if appModel.shouldOpenHistoryOnLaunch {
+                showingHistory = true
             }
         }
     }
