@@ -201,11 +201,13 @@ private struct OutputTerminalBody: View {
                     Text("Connecting over SSH and running command…")
                         .font(.callout)
                         .foregroundStyle(AppTheme.terminalMuted(for: terminalTheme))
-                    Button("Stop") {
-                        viewModel.cancelExecution()
+                    if expandsToFill {
+                        Button("Stop") {
+                            viewModel.cancelExecution()
+                        }
+                        .buttonStyle(.bordered)
+                        .tint(AppTheme.amber)
                     }
-                    .buttonStyle(.bordered)
-                    .tint(AppTheme.amber)
                 }
                 .frame(maxWidth: .infinity, minHeight: minHeight, maxHeight: expandsToFill ? .infinity : nil)
                 .padding()

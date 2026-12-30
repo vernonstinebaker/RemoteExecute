@@ -69,6 +69,10 @@ struct SettingsDiagnosticsPage: View {
             UIPasteboard.general.string = payload
         #endif
         copied = true
+        Task {
+            try? await Task.sleep(for: .seconds(1.5))
+            copied = false
+        }
     }
 }
 
@@ -87,6 +91,7 @@ private struct DiagnosticRowView: View {
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
             TagBadge(text: entry.level.label, tint: tint)
+                .frame(minWidth: 56, alignment: .center)
             VStack(alignment: .leading, spacing: 2) {
                 Text(entry.message)
                     .font(.caption.monospaced())

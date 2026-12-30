@@ -38,3 +38,9 @@
 - [FIXED] **I-25 (Low — Destructive Styling):** `"Clear All Known Hosts"` button did not visually indicate destructive red tint inside `SettingsButtonStyle`. Applied `AppTheme.danger` foreground styling.
 - [FIXED] **I-26 (Low — Compact Banner Wrap):** Demo mode banner wrapped onto two lines inside the narrow iPad split-view sidebar. Shortened copy to `"Synthetic demo mode — no live SSH"` with single-line fit.
 - [NOTE] **I-27 (Tooling — Staging Version Stamp):** Remote rsync excluded `.git`, causing Simulator About screen in Round 3 to display `unknown` commit hash. Round 4 includes `.git` read-only metadata in `/tmp/remoteexecute-qa` so the real commit hash renders in About screenshots.
+
+## QA Round 4 Findings (2026-12-30)
+
+- [FIXED] **I-28 (Low — Visual Alignment):** In `SettingsDiagnosticsPage`, `DEBUG` and `INFO` badges had slightly different widths, offsetting log message text columns. Gave the badge `minWidth: 56` so messages align cleanly.
+- [FIXED] **I-29 (Low — Redundant Control):** Compact iPhone running state displayed two `Stop` buttons (composer + inline output card). Restricted the inline output `Stop` button to `expandsToFill` (iPad/macOS detail pane).
+- [FIXED] **I-30 (Low — Feedback Consistency):** `Copy Log` feedback in `SettingsDiagnosticsPage` stayed stuck on `"Copied"`; added a 1.5s auto-reset matching `SSHViewModel.copyOutput()`.
