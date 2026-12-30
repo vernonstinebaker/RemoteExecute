@@ -30,3 +30,11 @@
 - [FIXED] **I-20 (Medium — Data Consistency):** Demo fixture `profiles[0].defaultCommand` (`uname -a && uptime`) differed from `history[0].command` (`uname -a && uptime && df -h`). Aligned both strings.
 - [FIXED] **I-21 (Low — Compact Info Density):** Added execution duration (`342 ms`) next to `Exit 0` inside iPhone `InlineOutputCard` header.
 - [FIXED] **I-22 (Low — Settings Scannability):** Added concise section subtitles and a fleet-version footer (`RemoteExecute YYYY.M.D (YYYYMMDDNN, commit)`) to iOS Settings root list.
+
+## QA Round 3 Findings (2026-12-30)
+
+- [FIXED] **I-23 (High — Typography):** `SettingsKnownHostsPage` wrapped `app-01.example.-com:22` and `db-01.example.com :2222` awkwardly beside the algorithm badge. Moved the algorithm badge to the metadata row so hostnames sit cleanly on a single middle-truncated line.
+- [FIXED] **I-24 (Medium — Fixture Freshness):** Hardcoded 2025 Unix timestamps in `DemoFixtures.history` rendered `"1 yr"` in `HistorySheetView`. Switched to relative recent timestamps (`3 min`, `30 min`, `1.5 hr`).
+- [FIXED] **I-25 (Low — Destructive Styling):** `"Clear All Known Hosts"` button did not visually indicate destructive red tint inside `SettingsButtonStyle`. Applied `AppTheme.danger` foreground styling.
+- [FIXED] **I-26 (Low — Compact Banner Wrap):** Demo mode banner wrapped onto two lines inside the narrow iPad split-view sidebar. Shortened copy to `"Synthetic demo mode — no live SSH"` with single-line fit.
+- [NOTE] **I-27 (Tooling — Staging Version Stamp):** Remote rsync excluded `.git`, causing Simulator About screen in Round 3 to display `unknown` commit hash. Round 4 includes `.git` read-only metadata in `/tmp/remoteexecute-qa` so the real commit hash renders in About screenshots.

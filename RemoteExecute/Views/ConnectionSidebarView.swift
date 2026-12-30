@@ -57,9 +57,11 @@ private struct DemoModeBanner: View {
             Image(systemName: "flask.fill")
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(AppTheme.accent)
-            Text("Synthetic demo fixtures — no live SSH connections")
+            Text("Synthetic demo mode — no live SSH")
                 .font(.caption.weight(.medium))
                 .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 12)

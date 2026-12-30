@@ -41,16 +41,16 @@ public enum DemoFixtures {
             port: 22,
             fingerprint: expectedFingerprint,
             algorithm: "ssh-ed25519",
-            firstSeenAt: Date(timeIntervalSince1970: 1_765_000_000),
-            lastSeenAt: Date(timeIntervalSince1970: 1_767_000_000)
+            firstSeenAt: Date().addingTimeInterval(-86400 * 14),
+            lastSeenAt: Date().addingTimeInterval(-180)
         ),
         KnownHostEntry(
             host: "db-01.example.com",
             port: 2222,
             fingerprint: "SHA256:7d2e4f6a8b0c1d3e5f7a9b1c3d5e7f9a1b3c5d7e9f0",
             algorithm: "ssh-ed25519",
-            firstSeenAt: Date(timeIntervalSince1970: 1_765_100_000),
-            lastSeenAt: Date(timeIntervalSince1970: 1_766_900_000)
+            firstSeenAt: Date().addingTimeInterval(-86400 * 12),
+            lastSeenAt: Date().addingTimeInterval(-1800)
         )
     ]
 
@@ -78,7 +78,7 @@ public enum DemoFixtures {
             exitCode: 0,
             executionTime: 0.342,
             wasTruncated: false,
-            timestamp: Date(timeIntervalSince1970: 1_767_000_000)
+            timestamp: Date().addingTimeInterval(-180)
         ),
         CommandHistoryEntry(
             id: UUID(uuidString: "00000000-0000-4000-8000-000000000202") ?? UUID(),
@@ -91,7 +91,7 @@ public enum DemoFixtures {
             exitCode: 0,
             executionTime: 0.118,
             wasTruncated: false,
-            timestamp: Date(timeIntervalSince1970: 1_766_998_000)
+            timestamp: Date().addingTimeInterval(-1800)
         ),
         CommandHistoryEntry(
             id: UUID(uuidString: "00000000-0000-4000-8000-000000000203") ?? UUID(),
@@ -104,25 +104,25 @@ public enum DemoFixtures {
             exitCode: 2,
             executionTime: 0.086,
             wasTruncated: false,
-            timestamp: Date(timeIntervalSince1970: 1_766_994_000)
+            timestamp: Date().addingTimeInterval(-5400)
         )
     ]
 
     public static let sampleDiagnosticLogs: [DiagnosticLogEntry] = [
         DiagnosticLogEntry(
-            timestamp: Date(timeIntervalSince1970: 1_767_000_000),
+            timestamp: Date().addingTimeInterval(-180),
             level: .info,
             category: "ssh",
             message: "Demo mode enabled with synthetic RFC 5737 fixtures"
         ),
         DiagnosticLogEntry(
-            timestamp: Date(timeIntervalSince1970: 1_767_000_001),
+            timestamp: Date().addingTimeInterval(-179),
             level: .info,
             category: "trust",
             message: "Loaded 2 synthetic known host fingerprints"
         ),
         DiagnosticLogEntry(
-            timestamp: Date(timeIntervalSince1970: 1_767_000_002),
+            timestamp: Date().addingTimeInterval(-178),
             level: .debug,
             category: "exec",
             message: "Simulated stdout (271 B) and stderr (47 B) captured"

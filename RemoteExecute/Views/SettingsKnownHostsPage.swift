@@ -28,6 +28,7 @@ struct SettingsKnownHostsPage: View {
                             confirmClearAll = true
                         } label: {
                             Label("Clear All Known Hosts", systemImage: "trash")
+                                .foregroundStyle(AppTheme.danger)
                         }
                         .buttonStyle(SettingsButtonStyle(isPrimary: false))
                     }
@@ -64,21 +65,25 @@ private struct KnownHostRow: View {
                 .frame(width: 28, height: 28)
                 .background(RoundedRectangle(cornerRadius: 8).fill(AppTheme.success.opacity(0.12)))
 
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 8) {
-                    Text(entry.id)
-                        .font(.callout.monospaced().weight(.semibold))
-                    TagBadge(text: entry.algorithm, tint: .secondary)
-                }
+            VStack(alignment: .leading, spacing: 4) {
+                Text(entry.id)
+                    .font(.callout.monospaced().weight(.semibold))
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                    .textSelection(.enabled)
                 Text(entry.fingerprint)
                     .font(.caption2.monospaced())
                     .foregroundStyle(.secondary)
                     .textSelection(.enabled)
                     .lineLimit(1)
                     .truncationMode(.middle)
-                Text("Last seen \(entry.lastSeenAt, format: .dateTime.month().day().hour().minute())")
-                    .font(.caption2)
-                    .foregroundStyle(.tertiary)
+                HStack(spacing: 8) {
+                    TagBadge(text: entry.algorithm, tint: .secondary)
+                    Text("Last seen \(entry.lastSeenAt, format: .dateTime.month().day().hour().minute())")
+                        .font(.caption2)
+                        .foregroundStyle(.tertiary)
+                        .lineLimit(1)
+                }
             }
 
             Spacer(minLength: 8)
